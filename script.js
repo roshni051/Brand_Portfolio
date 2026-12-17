@@ -57,7 +57,7 @@ const caseData = {
   airtel: {
     kicker: "CASE STUDY 02 // AIRTEL PAYMENTS BANK",
     title: "Hyper-Local Merchant Growth",
-    lead: "Field GTM and retail onboarding across 14 Madhya Pradesh zones during my Summer Internship (May 2024 – Jun 2024).",
+    lead: "Field GTM and retail onboarding across 14 zones during my Summer Internship (May 2024 – Jun 2024).",
     strategy: [
       {
         heading: "Campaign Alignment (Chunauti Udaan Ki)",
@@ -74,15 +74,15 @@ const caseData = {
         body: "Completed 600+ outreach calls in 24 days and onboarded 60+ retailers (~20% pitch-to-onboard conversion rate)."
       },
       {
-        heading: "14-Zone MIS Reporting",
-        body: "Tracked retailer onboarding, promoter activity, and zone-level performance in Excel and Power BI for weekly reviews."
+        heading: "Zone-Level MIS Reporting",
+        body: "Tracked retailer onboarding, promoter activity, and territory performance in Excel and Power BI for weekly reviews."
       }
     ]
   },
   d2c: {
     kicker: "CASE STUDY 03 // BRAND LAUNCH CAPSTONE",
     title: "Good Things. Less Waste.",
-    lead: "A conceptual full-funnel D2C launch plan for refillable home and personal care designed for Tier-1 urban consumers.",
+    lead: "A conceptual full-funnel D2C launch plan for refillable home and personal care designed for urban consumers.",
     strategy: [
       {
         heading: "Consumer Insight & Positioning",
@@ -90,7 +90,7 @@ const caseData = {
       },
       {
         heading: "Meta & Instagram Creative Funnel",
-        body: "Pairs a 15-second clutter-swap Reel at top of funnel with a ₹499 Starter Kit comparison carousel and micro-creator demos in Bengaluru and Mumbai."
+        body: "Pairs a 15-second clutter-swap Reel at top of funnel with a ₹499 Starter Kit comparison carousel and micro-creator demos."
       },
       {
         heading: "Day-30 Retention Loop",
@@ -190,3 +190,92 @@ document.addEventListener("keydown", (e) => {
     closeCase();
   }
 });
+
+// === STUDIO-GRADE INTERACTIONS ===
+const heroCard = document.querySelector(".hero-card");
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  if (heroCard && y < 900) {
+    heroCard.style.transform = `translateY(${y * -0.08}px)`;
+  }
+
+  const bar = document.getElementById("scrollProgress");
+  if (bar) {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = `${max > 0 ? (y / max) * 100 : 0}%`;
+  }
+}, { passive: true });
+
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  document.querySelectorAll(".pill-btn").forEach((btn) => {
+    btn.addEventListener("mousemove", (e) => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      btn.style.transform = `translate(${x * 0.22}px, ${y * 0.22}px)`;
+    });
+
+    btn.addEventListener("mouseleave", () => {
+      btn.style.transform = "translate(0, 0)";
+    });
+  });
+
+  const ring = document.getElementById("cursorRing");
+  if (ring) {
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    window.addEventListener("mousemove", (e) => {
+      mx = e.clientX;
+      my = e.clientY;
+      ring.style.opacity = "1";
+    });
+    const loop = () => {
+      rx += (mx - rx) * 0.14;
+      ry += (my - ry) * 0.14;
+      ring.style.left = `${rx}px`;
+      ring.style.top = `${ry}px`;
+      requestAnimationFrame(loop);
+    };
+    loop();
+
+    document.querySelectorAll("a, button, .case-card").forEach((el) => {
+      el.addEventListener("mouseenter", () => ring.classList.add("active"));
+      el.addEventListener("mouseleave", () => ring.classList.remove("active"));
+    });
+  }
+}
+
+document.querySelectorAll(".case-card").forEach((card) => {
+  card.addEventListener("mousemove", (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -5;
+    const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 5;
+    card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+    card.style.setProperty("--mx", `${(x / rect.width) * 100}%`);
+    card.style.setProperty("--my", `${(y / rect.height) * 100}%`);
+  });
+
+  card.addEventListener("mouseleave", () => {
+    card.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)";
+  });
+});
+
+const targets = document.querySelectorAll(".case-card, .pillar, .tool-group, .about-box, .section-head");
+targets.forEach((el, i) => {
+  el.classList.add("motion-reveal");
+  el.style.transitionDelay = `${(i % 3) * 90}ms`;
+});
+
+const obs = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in-view");
+        obs.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.12 }
+);
+targets.forEach((el) => obs.observe(el));
